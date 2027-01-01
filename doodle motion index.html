@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Phone par photo aur awaaz se kahani wali video banao.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoodleMotion: Free 2D Cartoon Video Maker</title>
+<style>
+:root{--bg:#fff7ea;--ink:#2b1640;--btn:#5b2a86;--on:#fff;--hi:#f2a900;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1030;--ink:#f6ecff;--btn:#8a4fc0;color-scheme:dark}}
+body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;max-width:480px;margin-inline:auto}
+h1{margin:4px 0 8px;font-size:1.6rem}
+canvas{width:100%;border:3px solid var(--btn);border-radius:8px;touch-action:none;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,label.btn{background:var(--btn);color:var(--on);border:0;border-radius:8px;padding:10px 12px;font:inherit}
+button.sel{background:var(--hi);color:#2b1640}
+input[type=file]{display:none}
+a{color:var(--ink);font-weight:700}
+html{scroll-behavior:smooth}
+body{padding:0;max-width:none}
+nav{position:sticky;top:0;z-index:2;background:#2b1640;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px}
+nav b{color:#f2a900;font-size:1.1rem}nav a{color:#fff;text-decoration:none;margin-left:10px;font-size:.9rem}
+header{background:linear-gradient(#2b1640,#5b2a86);color:#fff;text-align:center;padding:40px 16px}
+header h1{font-size:2.2rem;margin:0}header a{display:inline-block;background:#f2a900;color:#2b1640;padding:12px 22px;border-radius:30px;text-decoration:none}
+section{max-width:480px;margin:auto;padding:24px 12px;scroll-margin-top:52px}
+footer{background:#2b1640;color:#fff;text-align:center;padding:24px 12px}
+nav{flex-wrap:wrap}h2{border-left:5px solid var(--hi);padding-left:10px}
+section{line-height:1.6}section:not(#studio){border-bottom:1px solid #8a4fc055}
+#studio .row{justify-content:center}button,.btn{font-weight:600}
+details{border:1px solid #8a4fc0;border-radius:10px;padding:10px 12px;margin:8px 0}summary{font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards div{border:1px solid #8a4fc0;border-radius:12px;padding:12px}
+:root{--bg:#0d0b16;--ink:#f4eeff;--btn:#7c3aed;color-scheme:dark}
+nav{background:#08060f;flex-wrap:nowrap}
+#menu{border:0;margin:0;padding:0;position:relative}#menu summary{list-style:none;font-size:1.5rem;color:#fff}
+#menu div{position:absolute;top:44px;left:0;background:#1b1530;border-radius:12px;padding:8px 16px;width:180px}
+#menu div a{display:block;margin:0;padding:10px 0;font-size:1rem}
+#lang{max-width:96px}nav a.go{background:#f2a900;color:#160a24;border-radius:8px;padding:8px 10px;margin:0;font-weight:700;white-space:nowrap}
+header{background:radial-gradient(circle at 50% 30%,#2a1d55,#0d0b16 75%);padding:36px 16px}
+header h1{font-size:2.6rem;line-height:1.15;background:linear-gradient(90deg,#5eead4,#f2a900);-webkit-background-clip:text;background-clip:text;color:transparent}
+header svg{display:block;margin:20px auto}header .cards{max-width:448px;margin:auto;font-size:.9rem}
+#studio{max-width:none;padding:24px 12px;text-align:center}
+#studio:not(.on)>:not(#openEd){display:none}
+#studio.on{position:fixed;inset:0;z-index:9;background:#0b0a12;padding:0;display:flex;flex-direction:column}
+#studio.on>#openEd{display:none}body.editing{overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#15121f}
+#studio .bar #rec{background:#dc2626}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:6px}
+#studio .stage canvas{width:auto;height:auto;max-width:100%;max-height:100%;border:1px solid #3b3357}
+#studio #msg{margin:2px;font-size:.85rem;color:#c4b5fd}
+.panel{height:172px;overflow:auto;background:#15121f;padding:4px 8px}.panel>div{display:none}.panel>div.on{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start}
+.panel .row{margin:0}.panel p{font-size:.8rem;margin:0;width:100%}
+.dock{display:flex;background:#08060f;padding-bottom:env(safe-area-inset-bottom)}
+.dock button{flex:1;background:none;border-radius:0;padding:10px 2px;font-size:.75rem;color:#c4b5fd}.dock button span{display:block;font-size:1.3rem}
+.dock button.on{color:#f2a900;box-shadow:inset 0 3px #f2a900}
+#studio .panel>div.on{padding-bottom:8px}#studio #maker{flex-wrap:nowrap;overflow-x:auto;width:100%;justify-content:flex-start}
+#studio #maker button{flex:none}
+#moves p{width:100%}
+#line{width:100%}#time{width:100%}#track div{position:relative;height:14px;margin:3px 0;background:#2a2440;border-radius:4px}#track div.sel{outline:1px solid #f2a900}
+#track i{position:absolute;top:2px;width:10px;height:10px;background:#f2a900;transform:rotate(45deg)}
+#studio #maker button,#studio #scenery button{width:84px;height:112px;display:flex;align-items:flex-end;justify-content:center;background:#2a2440 center top/contain no-repeat;font-size:.7rem;padding:2px}
+#studio #scenery button{background-size:cover;text-shadow:0 0 4px #000}
+.dock{overflow-x:auto}#studio .dock button{flex:1 0 66px;font-size:.65rem}
+#text{width:100%}#cap{width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:8px}
+#studio #scenery{flex-wrap:nowrap;overflow-x:auto;width:100%;justify-content:flex-start}#studio #scenery button{flex:none}
+#auto1{width:100%}#story{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px}
+</style>
+</head>
+<body>
+<nav><details id="menu"><summary aria-label="Menu">☰</summary><div><a href="#studio">Studio</a><a href="#tarika">Tarika</a><a href="#baare">About</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></div></details><b>DoodleMotion</b><select id="lang" aria-label="Language"><option value="">Hinglish</option><option value="0">हिंदी</option><option value="1">English</option><option value="2">বাংলা</option><option value="3">मराठी</option><option value="4">Español</option><option value="5">Français</option><option value="6">العربية</option></select><a class="go" href="#studio">+ Video</a></nav>
+<header><h1>Apni kahani ko chalao</h1><p>Photo lagao, character ghumao, apni awaaz mein video banao. Phone par, bilkul free.</p><a href="#studio">Video banana shuru karo</a>
+<svg viewBox="0 0 200 150" width="220" aria-hidden="true"><path d="M40 150Q50 95 100 95t60 55Z" fill="#f2a900"/><circle cx="100" cy="60" r="42" fill="#c98a62"/><path d="M58 58Q55 12 100 14t42 44Q120 32 58 58Z" fill="#160a24"/><circle cx="84" cy="62" r="5"/><circle cx="116" cy="62" r="5"/><ellipse cx="100" cy="83" rx="11" ry="7" fill="#5a1420"/></svg>
+<div class="cards"><div>✅ Bilkul free</div><div>⭐ Watermark nahi</div><div>🌐 Browser mein chalta hai</div><div>🔒 Data phone mein hi</div></div></header>
+<section id="studio"><h2>Studio</h2>
+<canvas id="c" width="720" height="1280"></canvas>
+<div class="row">
+<label class="btn">Background chuno<input type="file" accept="image/*" id="bgIn"></label>
+<label class="btn">Character chuno<input type="file" accept="image/*" id="chIn"></label>
+</div>
+<div class="row" id="tabs"></div>
+<div class="row"><button id="shape">📱 Shorts ⇄</button></div>
+<div class="row"><button id="fresh">🗑 Naya project</button></div>
+<p>Project isi phone mein apne aap save hota hai.</p>
+<div class="row"><button id="add">+ Nayi scene</button></div>
+<p>5 scene tak banao. Recording ke dauran number dabao, scene badal jayegi.</p>
+<h3>Background</h3><div class="row" id="scenery"><button data-b="jungle">Raat ka jungle</button><button data-b="haveli">Purani haveli</button><button data-b="gaon">Gaon</button><button data-b="mandir">Mandir</button><button data-b="shamshan">Shamshan</button><button data-b="kamra">Kamra</button><button data-b="sadak">Sadak</button></div>
+<h3>Character banao</h3><div class="row" id="maker"><button data-c="chudail">Chudail</button><button data-c="bhoot">Bhoot</button><button data-c="pishach">Pishach</button><button data-c="ladka">Gaon ka ladka</button><button data-c="aurat">Gaon ki aurat</button><button data-c="dada">Buzurg aadmi</button><button data-c="dadi">Buzurg aurat</button><button data-c="sadhu">Sadhu</button><button data-c="police">Police</button><button data-c="ladki">Ladki</button></div>
+<div class="row"><label><span>Kapde ka rang</span> <input type="color" id="cloth" value="#c2185b"></label><label><span>Baal ka rang</span> <input type="color" id="hair" value="#1b1210"></label></div>
+<div class="row" id="sounds"><button data-s="music">Daravana music</button><button data-s="wind">Hawa</button><button data-s="thunder">Bijli</button><button data-s="door">Darwaza</button><button data-s="heart">Dhadkan</button><button data-s="laugh">Chudail ki hansi</button></div>
+<div id="line"><div class="row"><button id="play">▶</button><button id="key">◆ Keyframe</button><button id="unkey">🗑 ◆</button><span id="clock">0.0s / 20s</span></div>
+<input type="range" id="time" min="0" max="20" step="0.1" value="0"><div id="track"></div><div class="row"><button id="cue">🎬 Scene yahan lagao</button></div>
+<p>Time chuno, character ko jagah par rakho, ◆ dabao. Phir ▶ dabao.</p></div>
+<div class="row" id="props"><label><span>Ghumao</span> <input type="range" id="rot" min="-180" max="180" value="0"></label><label><span>Saaf / dhundhla</span> <input type="range" id="op" min="0.1" max="1" step="0.05" value="1"></label><button id="flip">Palto</button><button id="front">Aage lao</button></div>
+<div class="row" id="things"><button data-p="mashal">Mashal</button><button data-p="jhadu">Jhadu</button><button data-p="matka">Matka</button><button data-p="laltain">Laltain</button></div>
+<div class="row" id="text"><input type="text" id="cap" maxlength="120" placeholder="✍️ ..."><p>Jo likhoge wo video mein neeche dikhega. Har scene ka text alag hai.</p></div>
+<div class="row" id="cut"><label><span>Hatane ka rang</span> <input type="color" id="keyc" value="#00ff00"></label><button id="chroma">Chroma hatao</button><label><span>Kitna hatana</span> <input type="range" id="tol" min="30" max="220" value="100"></label><button id="erase">Mask: ungli se mitao</button><button id="uncut">Wapas lao</button></div>
+<div class="row" id="vfile"><label class="btn"><span>🎵 Awaaz ki file lagao</span><input type="file" accept="audio/*" id="voice"></label></div>
+<div class="row" id="auto1"><textarea id="story" rows="5" placeholder="1 line = 1 scene"></textarea><button id="auto">✨ Video banao</button><p>Har line mein jagah aur character likho, jaise: Raju raat ko jungle mein gaya.</p></div>
+<div class="row" id="moves">
+<button data-m="chal" class="sel">Chalna</button><button data-m="wave">Haath hilana</button><button data-m="namaste">Namaste</button><button data-m="dar">Darna</button><button data-m="ud">Udna</button><button data-m="uchhal">Uchhalna</button><button data-m="kaanp">Kaanpna</button><button data-m="gayab">Gayab hona</button><button data-m="baith">Baithna</button><button data-m="daud">Daudna</button><button data-m="gir">Girna</button><button data-m="naach">Naachna</button><button data-m="jhuk">Jhukna</button><button data-m="ghoom">Ghoomna</button><button data-m="paas">Paas aana</button><p>Haath-pair wali movement sirf banaye hue characters par chalti hai.</p>
+</div>
+<div class="row">
+<label>Size <input type="range" id="size" min="150" max="800" value="400"></label>
+<label><input type="checkbox" id="white"> Safed background hatao</label>
+</div>
+<div class="row"><label><input type="checkbox" id="mic" checked> Awaaz bhi record karo</label></div>
+<div class="row"><button id="del">Character hatao</button></div>
+<p>3 character tak jodo. Jis par tap karoge, wahi bolega.</p>
+<div class="row"><button id="mouth">Munh ki jagah set karo</button></div>
+<div class="row"><button id="rec">Recording shuru karo</button></div>
+<p id="msg">Character ko ungli se ghumao.</p>
+</section>
+<section><h2>Kya kya milta hai</h2><div class="cards"><div>🎭 Apna character aur background</div><div>🏃 5 movements</div><div>🗣️ Awaaz ke saath lip sync</div><div>⬇️ Video download</div></div></section>
+<section id="tarika"><h2>Video kaise banaye</h2>
+<ol><li>Background aur character ki photo chuno.</li><li>Movement chuno: chalna, udna, uchhalna, kaanpna ya gayab hona.</li><li>Recording shuru karo, bolo aur character ko ungli se ghumao.</li><li>Recording roko aur video download karo.</li></ol></section>
+<section id="baare"><h2>Hamare baare mein</h2><p>DoodleMotion mobile se kahani wali video banane ka aasaan tool hai. Aapki photo aur awaaz aapke phone mein hi rehti hai, website unhe kahin upload nahi karti.</p></section>
+<section id="faq"><h2>Aam sawaal</h2>
+<details><summary>Kya ye free hai?</summary>Haan, abhi sab features free hain.</details>
+<details><summary>Account banana padta hai?</summary>Nahi.</details>
+<details><summary>Mic kyun maanga jata hai?</summary>Sirf aapki awaaz record karne ke liye. Tick hata do to mic nahi maangega.</details>
+<details><summary>Recording kaam nahi kar rahi?</summary>Link ko Chrome mein kholo aur mic ki permission check karo.</details></section>
+<section id="privacy"><h2>Privacy</h2><p>Aapki photo, awaaz aur video aapke phone mein hi process hoti hai. Ye website unhe kahin upload nahi karti, aur koi account, ads ya tracking code nahi lagati. Website GitHub Pages par chalti hai, isliye GitHub visitor ki IP jaisi technical jaankari rakh sakta hai.</p></section>
+<section><h2>Terms</h2><p>Sirf wahi photo, awaaz aur content use karo jiska aapko haq hai. Kisi ko nuksaan pahunchane ya dhokha dene wali video mat banao. Ye tool jaisa hai waisa diya gaya hai, apni zaroori files ki copy rakho.</p></section>
+<footer>© 2026 DoodleMotion</footer>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+let T=0,playing=false,t0=0;let DUR=20,voice=null,vsrc=null;const cues=[];let lastCue=null;
+function apply(o){const k=o.kf;if(!k||!k.length)return;let a=k[0],b=k[0];for(const q of k){if(q.t<=T)a=b=q;else{b=q;break}}
+ const f=b.t>a.t?(T-a.t)/(b.t-a.t):0,mix=n=>a[n]+(b[n]-a[n])*f;
+ if(b.x!==a.x||b.y!==a.y)o.moving=performance.now();o.px=mix('x');o.py=mix('y');o.size=mix('s');o.move=a.m;o.dir=b.x>a.x?1:b.x<a.x?-1:a.d}
+function seek(v){T=v;const q=[...cues].reverse().find(q=>q.t<=T);if(q&&q.i!==at&&scenes[q.i])go(q.i);if(playing&&q&&q!==lastCue){lastCue=q;if(q.s){audioCtx();fx[q.s]()}}list.forEach(apply);$('time').value=T;$('clock').textContent=T.toFixed(1)+'s / '+DUR+'s'}
+function marks(){$('track').replaceChildren(...list.map(o=>{const row=document.createElement('div');row.className=o===cur?'sel':'';
+ row.append(...(o.kf||[]).map(k=>{const d=document.createElement('i');d.style.left=k.t/DUR*96+'%';return d}));return row}))}
+const caps=[];
+let bg=null, drag=false, setting=false, rec=null, ac=null, an=null, open=0;
+const make=()=>({src:null,img:null,white:false,px:c.width/2,py:c.height*.66,size:400,move:'chal',dir:1,moving:0,mx:0,my:.12,w:400});
+let list=[make()], cur=list[0];
+const scenes=[{}];let at=0;
+function tabs(){$('tabs').replaceChildren(...scenes.map((o,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=i===at?'sel':'';b.onclick=()=>go(i);return b}))}
+function save(){scenes[at]={bg,list,cur}}
+function go(i){save();at=i;({bg,list}=scenes[i]);select(scenes[i].cur);drag=setting=false;$('cap').value=caps[at]||'';tabs()}
+$('add').onclick=()=>{if(scenes.length>=5)return;save();const copy=list.map(o=>({...o}));
+ scenes.push({bg,list:copy,cur:copy[list.indexOf(cur)]});go(scenes.length-1)};
+tabs();
+$('shape').onclick=()=>{if(rec)return;const W=c.width,H=c.height;c.width=H;c.height=W;save();
+ const fit=b=>b&&b.t?scenery(b.t):b,done=new Set();
+ const k2=c.width>c.height?1.3:1/1.3;
+ for(const sc of scenes){sc.bg=fit(sc.bg);for(const o of sc.list)if(!done.has(o)){done.add(o);o.px*=c.width/W;o.py*=c.height/H;o.size=Math.round(o.size*k2)}}
+ bg=scenes[at].bg;select(cur);$('shape').textContent=c.width>c.height?'🖥️ YouTube ⇄':'📱 Shorts ⇄'};
+
+function load(input,done){input.onchange=()=>{const f=input.files[0];if(!f)return;const i=new Image();
+ i.onload=()=>done(i);i.onerror=()=>$('msg').textContent='Ye photo nahi khuli. Doosri JPG ya PNG chuno.';
+ i.src=URL.createObjectURL(f);input.value=''}}
+load($('bgIn'),i=>bg=i);
+function scenery(t){const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.t=t;const g=k.getContext('2d');
+ const box=(f,a,b,w,h)=>{g.fillStyle=f;g.fillRect(a,b,w,h)},oval=(f,a,b,w,h)=>{g.fillStyle=f;g.beginPath();g.ellipse(a,b,w,h,0,0,7);g.fill()};
+ const tri=(f,a,b,w,h)=>{g.fillStyle=f;g.beginPath();g.moveTo(a-w/2,b);g.lineTo(a,b-h);g.lineTo(a+w/2,b);g.fill()};
+ const day=t==='gaon'||t==='mandir'||t==='sadak';box(day?'#8fd0f5':'#0b1030',0,0,k.width,k.height);oval(day?'#ffd34d':'#f4f1d0',k.width-150,k.width>k.height?90:160,65,65);
+ g.translate((k.width-720)/2,k.width>k.height?-330:0);
+ box(day?'#6a9f45':'#111f18',-280,900,1280,380);
+ if(t==='jungle'){for(const[f,y,w,h,step]of[['#16382b',930,170,430,80],['#0d271d',990,230,520,150]])
+  for(let a=-320;a<=1040;a+=step){const q=(h+(Math.abs(a*7)%110))*(k.width>k.height?.5:1);box('#0a1a12',a-9,y-60,18,70);for(let n=0;n<3;n++)tri(f,a,y-40-n*q*.22,(w-n*w*.22)*(k.width>k.height?.7:1),q*.5)}
+  box('rgba(150,170,220,.12)',-280,850,1280,120)}
+ if(t==='gaon')for(const a of[170,520]){box('#d9a066',a-120,720,240,230);tri('#8a4b2a',a,730,300,170);box('#4a2b18',a-35,820,70,130)}
+ if(t==='haveli'){box('#242033',90,500,540,450);for(const a of[130,360,590])tri('#171423',a,505,190,170);
+  for(const a of[150,300,450])for(const b of[570,720])box(a===300&&b===570?'#f2a900':'#050409',a,b,100,100)}
+ if(t==='shamshan'){for(const a of[90,230,520,650]){box('#565b66',a-35,840,70,100);oval('#565b66',a,840,35,35)}
+  box('#4a2b18',320,900,130,28);tri('#ff6a00',385,905,110,150);tri('#ffd000',385,905,55,80);box('#0a0806',45,560,26,350);box('#0a0806',-20,640,150,16)}
+ if(t==='kamra'){box('#7a5c48',-280,-400,1280,1300);box('#4a3224',-280,900,1280,380);box('#1b2340',90,420,190,220);box('#c9a26b',182,420,8,220);box('#3b2416',480,520,170,380);box('#8d2f3c',60,860,300,90);box('#e9e2d0',75,835,90,40)}
+ if(t==='sadak'){for(let i=0;i<5;i++){const a=i*170-40,h=200+(i%3)*80;box(['#d98c5f','#7fa3c7','#c9b26b'][i%3],a,900-h,150,h);for(let y=930-h;y<830;y+=80)box('#33405c',a+40,y,60,45)}
+  box('#4b4b52',-280,960,1280,190);for(let a=-260;a<1000;a+=160)box('#eee',a,1045,80,14)}
+ if(t==='mandir'){box('#e9d5a1',180,640,360,310);tri('#d9772b',360,650,400,380);box('#5a3418',305,760,110,190);box('#444',357,190,6,90);tri('#ff8c00',395,240,75,45)}
+ return k}
+$('scenery').onclick=e=>{const t=e.target.dataset.b;if(t)bg=scenery(t)};
+function addImg(i){const chars=list.filter(o=>!o.prop);if(cur.src){if(chars.length<3){const n=make();n.px=c.width*(chars.length+1)/4;list.push(n);select(n)}else if(cur.prop)select(chars[0])}
+ cur.prop=false;
+ cur.src=i;cur.spec=null;cur.key=null;cur.holes=null;prepare()}
+load($('chIn'),addImg);
+const P={chudail:['#8d9a8a','#111111','#4a0d18'],bhoot:['#eef2f7','','#eef2f7'],pishach:['#6f7f5a','#222222','#1f1a2b'],ladka:['#b97b50','#1b1210','#1f7a8c'],aurat:['#c48a62','#1b1210','#c2185b'],dada:['#b98262','#dddddd','#d9d2c0'],dadi:['#bd8766','#cfcfcf','#6a4c93'],sadhu:['#b98262','#777777','#e8761a'],police:['#b97b50','#1b1210','#8a7a45'],ladki:['#c48a62','#1b1210','#e0567a']};
+function polish(k){const mk=()=>{const c=document.createElement('canvas');c.width=300;c.height=500;return c};
+ const shade=mk(),a=shade.getContext('2d');a.drawImage(k,0,0);a.globalCompositeOperation='source-atop';
+ const l=a.createLinearGradient(0,0,300,0);l.addColorStop(.25,'rgba(255,255,255,.18)');l.addColorStop(.55,'rgba(0,0,0,0)');l.addColorStop(.85,'rgba(0,0,0,.38)');a.fillStyle=l;a.fillRect(0,0,300,500);
+ const dark=mk(),b=dark.getContext('2d');b.drawImage(k,0,0);b.globalCompositeOperation='source-in';b.fillStyle='#0a0610';b.fillRect(0,0,300,500);
+ const out=mk(),g=out.getContext('2d');for(let i=0;i<8;i++)g.drawImage(dark,Math.cos(i*Math.PI/4)*5,Math.sin(i*Math.PI/4)*5);g.drawImage(shade,0,0);return out}
+function art(sp,p={}){const sw=p.leg||0;const k=document.createElement('canvas');k.width=300;k.height=500;const g=k.getContext('2d'),[skin]=P[sp.t],t=sp.t;
+ const oval=(a,b,w,h,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(a,b,w,h,0,0,7);g.fill()};
+ const poly=(f,p)=>{g.fillStyle=f;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.fill()};
+ const horror=t==='chudail'||t==='pishach',woman=t==='chudail'||t==='aurat'||t==='dadi'||t==='ladki';
+ if(woman)oval(150,150,88,t==='chudail'?170:105,sp.hair);
+ if(t==='bhoot'){poly(sp.cloth,[[70,130],[230,130],[260,470],[220,430],[185,475],[150,430],[115,475],[80,430],[40,470]])}
+ else{g.lineCap='round';
+  if(!woman){g.strokeStyle='#4a3b32';g.lineWidth=36;for(const d of[-1,1]){g.beginPath();g.moveTo(150+d*24,370);g.lineTo(150+d*26+d*sw,465-Math.max(0,d*sw)*.6);g.stroke()}}
+  else for(const d of[-1,1])oval(150+d*30+d*sw,482-Math.max(0,d*sw)*.5,18,10,skin);
+  poly(sp.cloth,[[105,200],[195,200],woman?[245,475]:[205,385],woman?[55,475]:[95,385]])}
+ if(t!=='bhoot'||p.h){g.strokeStyle=t==='bhoot'?'#dbe2ec':skin;g.lineWidth=20;g.lineCap=g.lineJoin='round';
+  for(const d of[-1,1]){const n=d<0?0:1,q=p.h?p.h[n]:[150+d*100,horror?270:340],m=p.e?p.e[n]:[150+d*75,(225+q[1])/2];
+   g.beginPath();g.moveTo(150+d*40,225);g.lineTo(m[0],m[1]);g.lineTo(q[0],q[1]);g.stroke();oval(q[0],q[1],14,14,g.strokeStyle)}}
+ oval(150,125,66,76,skin);
+ if(t==='pishach'){poly(skin,[[92,105],[45,60],[95,145]]);poly(skin,[[208,105],[255,60],[205,145]])}
+ if(sp.hair&&t!=='pishach'){g.fillStyle=sp.hair;g.beginPath();g.ellipse(150,95,70,t==='dada'?30:50,0,Math.PI,0);g.fill()}
+ for(const a of[125,175]){oval(a,122,13,horror?8:10,horror||t==='bhoot'?'#111':'#fff');oval(a,122,5,5,horror?'#ff2020':'#111')}
+ if(t==='dada'||t==='sadhu')oval(150,190,40,t==='sadhu'?48:30,sp.hair);
+ if(t==='sadhu'){oval(150,45,26,24,sp.hair);poly('#fff',[[132,88],[168,88],[168,94],[132,94]])}
+ if(t==='police'){poly('#6b5d30',[[88,85],[212,85],[195,40],[105,40]]);poly('#222',[[84,85],[216,85],[216,96],[84,96]]);oval(150,62,10,10,'#f2c200')}
+ g.strokeStyle='#3a0d12';g.lineWidth=5;g.beginPath();g.moveTo(132,160);g.lineTo(168,160);g.stroke();
+ if(horror)for(const a of[134,166])poly('#fff',[[a-6,160],[a+6,160],[a,180]]);
+ return polish(k)}
+const cache=new Map();
+function frame(sp,m,f){const key=sp.t+sp.hair+sp.cloth+m+f;let k=cache.get(key);if(k)return k;
+ const w=Math.sin(f*Math.PI/4);let p;
+ if(m==='chal')p={leg:w*24,h:[[62+w*18,330-w*25],[238+w*18,330+w*25]]};
+ else if(m==='wave')p={h:[[55,335],[245+w*28,95]],e:[[75,285],[240,210]]};
+ else if(m==='namaste')p={h:[[143,255+w*3],[157,255+w*3]],e:[[80,295],[220,295]]};
+ else p={h:[[58+w*6,120],[242-w*6,120]],e:[[45,225],[255,225]]};
+ if(cache.size>200)cache.clear();k=art(sp,p);cache.set(key,k);return k}
+function redraw(){cur.src=cur.img=art(cur.spec)}
+$('maker').onclick=e=>{const t=e.target.dataset.c;if(!t)return;const k=art({t,hair:P[t][1],cloth:P[t][2]});
+ addImg(k);cur.white=$('white').checked=false;cur.spec={t,hair:P[t][1],cloth:P[t][2]};cur.mx=0;cur.my=-.18;redraw();
+ $('cloth').value=P[t][2];if(P[t][1])$('hair').value=P[t][1]};
+$('cloth').oninput=$('hair').oninput=e=>{if(!cur.spec)return;cur.spec={...cur.spec,[e.target.id]:e.target.value};redraw()};
+function prepare(){if(!cur.src)return;const src=cur.src,s=Math.min(1,900/Math.max(src.width,src.height)),k=document.createElement('canvas');
+ k.width=src.width*s;k.height=src.height*s;const g=k.getContext('2d');g.drawImage(src,0,0,k.width,k.height);
+ if(cur.white){const d=g.getImageData(0,0,k.width,k.height),p=d.data;
+  for(let i=0;i<p.length;i+=4)if(p[i]>235&&p[i+1]>235&&p[i+2]>235)p[i+3]=0;g.putImageData(d,0,0)}
+ if(cur.key){const d=g.getImageData(0,0,k.width,k.height),p=d.data,v=parseInt(cur.key.c.slice(1),16),R=v>>16,G=v>>8&255,B=v&255;
+  for(let i=0;i<p.length;i+=4){const q=Math.hypot(p[i]-R,p[i+1]-G,p[i+2]-B),f=(q-cur.key.tol)/40;if(f<1)p[i+3]*=Math.max(0,f)}g.putImageData(d,0,0)}
+ if(cur.holes){g.globalCompositeOperation='destination-out';for(const[a,b]of cur.holes){g.beginPath();g.arc(a*k.width,b*k.height,k.height*.035,0,7);g.fill()}g.globalCompositeOperation='source-over'}
+ cur.img=k}
+function mark(){for(const b of $('moves').children)b.classList.toggle('sel',b.dataset.m===cur.move)}
+function select(o){cur=o;marks();$('rot').value=o.rot||0;$('op').value=o.op??1;$('size').value=o.size;$('white').checked=o.white;mark()}
+$('white').onchange=()=>{cur.white=$('white').checked;prepare()};
+$('size').oninput=()=>cur.size=+$('size').value;
+$('del').onclick=()=>{list=list.filter(o=>o!==cur);if(!list.length)list=[make()];select(list[list.length-1])};
+$('moves').onclick=e=>{const m=e.target.dataset.m;if(!m)return;cur.move=m;mark()};
+
+function point(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+$('mouth').onclick=()=>{setting=true;$('msg').textContent='Ab character par wahan tap karo jahan munh hona chahiye.'};
+c.onpointerdown=e=>{const[a,b]=point(e);
+ if(setting){cur.mx=(a-cur.px)*cur.dir*(cur.flip?-1:1)/cur.w;cur.my=(b-cur.py)/cur.size;setting=false;$('msg').textContent='Munh set ho gaya.';return}
+ const hit=[...list].reverse().find(o=>Math.abs(a-o.px)<o.w/2&&Math.abs(b-o.py)<o.size/2);
+ if(hit)select(hit);drag=true;c.setPointerCapture(e.pointerId);cur.px=a;cur.py=b};
+c.onpointermove=e=>{if(!drag)return;const[a,b]=point(e);if(Math.abs(a-cur.px)>2)cur.dir=a>cur.px?1:-1;cur.px=a;cur.py=b;cur.moving=performance.now()};
+c.onpointerup=c.onpointercancel=()=>drag=false;
+
+function body(im,w,h,m,t,moving){if(!m){x.drawImage(im,-w/2,-h/2,w,h);return}
+ const N=32,walk=(m==='chal'&&moving)||m==='daud',dance=m==='naach'||m==='wave';
+ for(let i=0;i<N;i++){const f=i/N,up=1-f,sh=im.height/N,dh=h/N+1,y=-h/2+f*h;
+  let off=Math.sin(t/600)*h*.008*up;
+  if(dance)off=Math.sin(t/220+f*3)*h*.05*up;
+  if(m==='namaste')off=Math.sin(t/500)*h*.035*up*up;
+  if(walk&&f>.6){const a=Math.sin(t/(m==='daud'?70:120))*h*.06*(f-.6)/.4;
+   for(const d of[0,1])x.drawImage(im,d*im.width/2,i*sh,im.width/2,sh,-w/2+d*w/2+(d?-a:a),y,w/2+1,dh)}
+  else x.drawImage(im,0,i*sh,im.width,sh,-w/2+off,y,w,dh)}}
+function draw(t){
+ x.globalAlpha=1;x.fillStyle='#24344d';x.fillRect(0,0,c.width,c.height);
+ if(bg){const s=Math.max(c.width/bg.width,c.height/bg.height);x.drawImage(bg,(c.width-bg.width*s)/2,(c.height-bg.height*s)/2,bg.width*s,bg.height*s)}
+ if(an){const d=new Uint8Array(an.fftSize);an.getByteTimeDomainData(d);let q=0;for(const v of d)q+=(v-128)**2;
+  open+=(Math.min(1,Math.sqrt(q/d.length)/30)-open)*.5}
+ if(playing){seek(Math.min(DUR,(t-t0)/1000));if(T>=DUR){playing=false;if(autoMusic){if(loops.music)loop('music');autoMusic=false}voiceStop();if(rec&&!voice&&cues.length)rec.stop();$('play').textContent='▶'}}
+ for(const o of list){let dx=0,dy=0,rot=0,al=1;const m=o.move,h=o.size;
+  if(m==='chal'&&t-o.moving<150){dy=-Math.abs(Math.sin(t/110))*22;rot=Math.sin(t/110)*.06}
+  if(m==='ud'){dy=Math.sin(t/400)*35;rot=Math.sin(t/700)*.08}
+  if(m==='uchhal')dy=-Math.abs(Math.sin(t/250))*160;
+  if(m==='kaanp'){dx=(Math.random()-.5)*18;dy=(Math.random()-.5)*10}
+  if(m==='gayab')al=(Math.sin(t/500)+1)/2;
+  if(m==='dar')dx=Math.sin(t/35)*5;
+  const im=o.spec&&(m==='wave'||m==='namaste'||m==='dar'||m==='daud'||m==='naach'||(m==='chal'&&t-o.moving<150))?frame(o.spec,m==='daud'?'chal':m==='naach'?'wave':m,Math.floor(t/(m==='daud'?60:110))%8):o.img;
+  o.w=o.img?h*o.img.width/o.img.height:h;
+  let sx=1,sy=1;const moving=t-o.moving<150;
+  if(m==='baith'){sy=.72;dy=h*.14}
+  if(m==='daud'){dy=-Math.abs(Math.sin(t/70))*30;rot=.14}
+  if(m==='gir'){const f=Math.min(1,(t%3000)/900);rot=f*1.55;dy=f*h*.32}
+  if(m==='naach'){dy=-Math.abs(Math.sin(t/160))*45;rot=Math.sin(t/320)*.18}
+  if(m==='jhuk'){const f=Math.abs(Math.sin(t/700));rot=f*.4;dy=f*h*.04}
+  if(m==='ghoom')sx=Math.cos(t/350);
+  if(m==='paas'){sx=sy=1+(t%5000)/5000*.45;dy=-h*(sy-1)*.4}
+  x.save();x.translate(o.px+dx,o.py+dy);x.rotate(rot+(o.rot||0)*Math.PI/180);x.scale(o.dir*(o.flip?-1:1)*sx,sy);x.globalAlpha=al*(o.op??1);
+  if(o.img){const auto=!o.spec&&!o.prop;body(im,o.w,h,auto?m:'',t,moving)}
+  else{x.font=h*.8+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('👻',0,0)}
+  if(an&&o===cur&&!o.prop&&open>.06){const cx=o.mx*o.w,cy=o.my*h,gap=open*h*.035,jw=h*.075;
+   x.fillStyle='#2a080c';x.beginPath();x.ellipse(cx,cy+gap/2,jw*.6,gap/2+1,0,0,7);x.fill();
+   if(o.img){x.save();x.beginPath();x.ellipse(cx,cy+gap,jw,h*.06,0,0,Math.PI);x.clip();x.translate(0,gap);x.drawImage(im,-o.w/2,-h/2,o.w,h);x.restore()}}
+  x.restore()}
+ caption();
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+let out=null,mic=null;const loops={};
+function audioCtx(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createMediaStreamDestination()}ac.resume()}
+function vol(v){const g=ac.createGain();g.gain.value=v;g.connect(out);g.connect(ac.destination);return g}
+function noise(sec,type,f){const b=ac.createBuffer(1,ac.sampleRate*sec,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=b;q.type=type;q.frequency.value=f;n.connect(q);return[n,q]}
+function tone(type,f,f2,at,dur,v){const o=ac.createOscillator(),g=vol(0),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);o.start(t);o.stop(t+dur)}
+const fx={thunder(){const[n,q]=noise(3,'lowpass',260),g=vol(1.2);q.connect(g);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+3);n.start()},
+ door(){tone('sawtooth',90,230,0,.7,.15);tone('sawtooth',230,70,.7,.9,.15)},
+ heart(){for(let i=0;i<5;i++){tone('sine',80,40,i*.8,.18,.9);tone('sine',70,40,i*.8+.25,.18,.6)}},
+ laugh(){for(let i=0;i<8;i++)tone('sawtooth',750-i*45,520-i*40,i*.17,.14,.18)}};
+function loop(name){if(loops[name]){loops[name].forEach(n=>n.stop());delete loops[name];return false}
+ const list=[];if(name==='wind'){const[n,q]=noise(4,'bandpass',500),g=vol(.35),l=ac.createOscillator(),d=ac.createGain();n.loop=true;q.connect(g);l.frequency.value=.2;d.gain.value=300;l.connect(d);d.connect(q.frequency);list.push(n,l)}
+ else{const g=vol(.09);for(const f of[55,58.3,82.4]){const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(g);list.push(o)}}
+ list.forEach(n=>n.start());loops[name]=list;return true}
+$('sounds').onclick=e=>{const b=e.target.closest('button');if(!b)return;audioCtx();const n=b.dataset.s;if(fx[n])fx[n]();else b.classList.toggle('sel',loop(n))};
+function voiceStart(){if(!voice)return;voiceStop();audioCtx();if(!an){an=ac.createAnalyser();an.fftSize=512}
+ vsrc=ac.createBufferSource();vsrc.buffer=voice;vsrc.connect(an);vsrc.connect(out);vsrc.connect(ac.destination);vsrc.start(0,Math.min(T,voice.duration))}
+function voiceStop(){if(!vsrc)return;vsrc.onended=null;vsrc.stop();vsrc.disconnect();vsrc=null;if(!rec)an=null}
+let autoMusic=false;
+function timeline(v){playing=v;lastCue=null;
+ if(v&&cues.some(q=>q.s)&&!loops.music){audioCtx();loop('music');autoMusic=true}else if(!v&&autoMusic){if(loops.music)loop('music');autoMusic=false}if(v){if(T>=DUR)T=0;t0=performance.now()-T*1000;voiceStart()}else voiceStop();$('play').textContent=v?'⏸':'▶'}
+$('play').onclick=()=>timeline(!playing);
+$('voice').onchange=async()=>{const f=$('voice').files[0];if(!f)return;audioCtx();
+ try{voice=await ac.decodeAudioData(await f.arrayBuffer());DUR=Math.min(180,Math.max(20,Math.ceil(voice.duration)));$('time').max=DUR;$('mic').checked=false;timeline(false);seek(0);marks();$('msg').textContent='Awaaz lag gayi. Record dabao.'}
+ catch(e){$('msg').textContent='Ye audio file nahi khuli. MP3 ya WAV chuno.'}};
+const SFX=[['laugh',/chudail|chudel|चुड़ैल|डायन|hansi|हंसी|हँसी/i],['door',/darwaz|darvaz|दरवाज|haveli|हवेली/i],['heart',/\bdar|डर|bhaag|भाग|ghabra|घबरा|dhadkan|धड़कन/i],['thunder',/bijli|बिजली|toofan|तूफान|baarish|बारिश|raat|रात/i]];
+const pick=(text,table)=>table.filter(([k,re])=>re.test(text)).map(([k])=>k);
+const PLACES=[['jungle',/jungle|jangal|जंगल|forest|ped\b|पेड़/i],['haveli',/haveli|हवेली|mahal|महल|khandhar|खंडहर/i],['shamshan',/shamshan|श्मशान|शमशान|kabr|कब्र/i],['mandir',/mandir|मंदिर|temple/i],['sadak',/sadak|सड़क|raasta|रास्ता|रास्ते|bazaar|बाज़ार|बाजार|shahar|शहर/i],['kamra',/kamra|kamre|कमरा|कमरे|ghar|घर|room/i],['gaon',/gaon|गांव|गाँव|village/i]];
+const PEOPLE=[['chudail',/chudail|chudel|चुड़ैल|डायन|witch/i],['bhoot',/bhoot|भूत|aatma|आत्मा|ghost/i],['pishach',/pishach|पिशाच|shaitan|शैतान|demon/i],['sadhu',/sadhu|साधु|baba|बाबा|tantrik|तांत्रिक/i],['police',/police|पुलिस|daroga|दरोगा/i],['ladki',/ladki|लड़की|girl|bachchi|बच्ची/i],['ladka',/ladka|लड़का|boy|raju|राजू|mohan|मोहन/i],['dada',/dada|दादा|budha|बूढ़ा|बुड्ढा/i],['dadi',/dadi|दादी|budhiya|बुढ़िया/i],['aurat',/aurat|औरत|maa\b|माँ|मां|patni|पत्नी/i]];
+const ACTS=[['daud',/daud|bhaag|भाग|दौड़|run/i],['dar',/\bdar|ghabra|डर|घबरा|cheekh|चीख/i],['gir',/\bgir|गिर|behosh|बेहोश/i],['naach',/naach|नाच|dance/i],['namaste',/namaste|pranam|नमस्ते|प्रणाम/i],['baith',/baith|बैठ/i],['paas',/paas|पास|saamne|सामने|achanak|अचानक/i],['ud',/\bud|उड़/i],['chal',/chal|चल|gaya|गया|aaya|आया/i]];
+$('auto').onclick=()=>{const lines=$('story').value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12);
+ if(!lines.length){$('msg').textContent='Pehle kahani likho.';return}
+ if(!confirm('Purane scene hat jayenge. Aage badhein?'))return;
+ timeline(false);let place='gaon',who=['ladka'];const made=lines.map((line,li)=>{place=pick(line,PLACES)[0]||place;const found=pick(line,PEOPLE).slice(0,3);if(found.length)who=found;const act=pick(line,ACTS)[0]||'ud';
+  const chars=who.map((t,i)=>{const spec={t,hair:P[t][1],cloth:P[t][2]},img=art(spec),n=make();return Object.assign(n,{spec,src:img,img,prop:false,mx:0,my:-.18,px:c.width*(i+1)/(who.length+1),move:act==='ud'&&t!=='bhoot'?'jhuk':act,size:c.width>c.height?390:420,py:c.height*(c.width>c.height?.62:.7)})});
+  if(act==='daud'||act==='chal'){const start=li*4;chars.forEach((o,i)=>{const from=c.width*(.15+i*.12),to=c.width*(.7+i*.12),at4=(tm,x)=>({t:tm,x,y:o.py,s:o.size,m:o.move,d:1});o.kf=[at4(start,from),at4(start+3.8,to)]})}
+  return{bg:scenery(place),list:chars,cur:chars[0]}});
+ scenes.splice(0,scenes.length,...made);caps.splice(0,caps.length,...lines);audioCtx();cues.splice(0,cues.length,...lines.map((l,i)=>({t:i*4,i,s:pick(l,SFX)[0]})));
+ DUR=lines.length*4;$('time').max=DUR;at=0;({bg,list}=scenes[0]);select(scenes[0].cur);$('cap').value=caps[0];tabs();seek(0);
+ $('msg').textContent='Video tayyar hai. Record dabao.'};
+$('cue').onclick=()=>{const i=cues.findIndex(q=>Math.abs(q.t-T)<.2);if(i>=0)cues.splice(i,1);cues.push({t:T,i:at});cues.sort((a,b)=>a.t-b.t);$('msg').textContent='Scene '+(at+1)+' @ '+T.toFixed(1)+'s'};
+$('time').oninput=()=>{timeline(false);seek(+$('time').value)};
+$('key').onclick=()=>{cur.kf=[...(cur.kf||[]).filter(k=>Math.abs(k.t-T)>.2),{t:T,x:cur.px,y:cur.py,s:cur.size,m:cur.move,d:cur.dir}].sort((a,b)=>a.t-b.t);marks()};
+$('unkey').onclick=()=>{cur.kf=[];marks()};
+$('rot').oninput=()=>cur.rot=+$('rot').value;
+$('op').oninput=()=>cur.op=+$('op').value;
+$('flip').onclick=()=>cur.flip=!cur.flip;
+$('front').onclick=()=>{list.push(...list.splice(list.indexOf(cur),1));marks()};
+function propArt(t){const k=document.createElement('canvas');k.width=200;k.height=300;const g=k.getContext('2d');
+ const oval=(f,a,b,w,h)=>{g.fillStyle=f;g.beginPath();g.ellipse(a,b,w,h,0,0,7);g.fill()},box=(f,a,b,w,h)=>{g.fillStyle=f;g.fillRect(a,b,w,h)};
+ if(t==='matka'){oval('#b5562b',100,200,80,85);box('#8f3f1d',70,100,60,30);oval('#4a1e0d',100,100,36,10)}
+ if(t==='mashal'){box('#5a3418',90,120,20,170);oval('#ff6a00',100,80,40,65);oval('#ffd000',100,95,22,38)}
+ if(t==='jhadu'){box('#8a5a2b',94,10,12,170);box('#c2185b',80,170,40,20);g.strokeStyle='#c9a227';g.lineWidth=6;for(let i=-6;i<=6;i++){g.beginPath();g.moveTo(100+i*3,190);g.lineTo(100+i*13,295);g.stroke()}}
+ if(t==='laltain'){g.strokeStyle='#999';g.lineWidth=8;g.beginPath();g.arc(100,90,50,Math.PI,0);g.stroke();box('#444',55,90,90,25);oval('rgba(255,200,60,.9)',100,175,45,65);oval('#fff3b0',100,185,14,28);box('#444',50,235,100,30)}
+ return k}
+$('things').onclick=e=>{const t=e.target.dataset.p;if(!t||list.length>=8)return;
+ if(cur.src){const n=make();list.push(n);cur=n}const o=cur;o.prop=true;o.spec=null;o.white=false;o.src=o.img=propArt(t);o.size=t==='jhadu'?300:220;o.move='chal';select(o)};
+const past=[];const sig=()=>JSON.stringify([at,bg&&bg.t,list.map(({src,img,moving,w,...o})=>o),list.map(o=>!!o.src)]);
+function remember(){const k=sig();if(past.length&&past[past.length-1].k===k)return;past.push({k,at,bg,cur:list.indexOf(cur),list:list.map(o=>({...o}))});if(past.length>30)past.shift()}
+function undo(){if(rec)return;const k=sig();while(past.length){const p=past.pop();if(p.k===k||p.at!==at)continue;bg=p.bg;list=p.list;select(list[p.cur]||list[0]);save();break}}
+function caption(){const text=(caps[at]||'').trim();if(!text)return;const size=Math.round(Math.min(c.width,c.height)*.055);
+ x.globalAlpha=1;x.font='bold '+size+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const lines=[''];for(const word of text.split(/\s+/)){const n=lines.length-1,t=lines[n]?lines[n]+' '+word:word;if(lines[n]&&x.measureText(t).width>c.width*.88)lines.push(word);else lines[n]=t}
+ lines.forEach((l,i)=>{const y=c.height*.9-(lines.length-1-i)*size*1.3;x.lineWidth=size*.18;x.lineJoin='round';x.strokeStyle='#000';x.strokeText(l,c.width/2,y);x.fillStyle='#ffe14d';x.fillText(l,c.width/2,y)})}
+$('cap').oninput=()=>caps[at]=$('cap').value;
+let erasing=false;const down=c.onpointerdown,move=c.onpointermove;
+function rub(e){const[a,b]=point(e),p=[(a-cur.px)*cur.dir*(cur.flip?-1:1)/cur.w+.5,(b-cur.py)/cur.size+.5];(cur.holes=[...(cur.holes||[]),p]);prepare()}
+c.onpointerdown=e=>{if(erasing&&cur.src&&!cur.spec){drag=true;c.setPointerCapture(e.pointerId);rub(e)}else down(e)};
+c.onpointermove=e=>{if(erasing&&!cur.spec){if(drag)rub(e)}else move(e)};
+$('chroma').onclick=()=>{if(!cur.src||cur.spec){$('msg').textContent='Pehle apni photo wala character chuno.';return}cur.key={c:$('keyc').value,tol:+$('tol').value};prepare()};
+$('tol').oninput=()=>{if(cur.key){cur.key={...cur.key,tol:+$('tol').value};prepare()}};
+$('erase').onclick=()=>{erasing=!erasing;$('erase').classList.toggle('sel',erasing)};
+$('uncut').onclick=()=>{cur.key=cur.holes=null;if(!cur.spec)prepare()};
+$('rec').onclick=async()=>{
+ if(rec){rec.stop();return}
+ if(!c.captureStream||!window.MediaRecorder){$('msg').textContent='Is browser mein recording nahi hoti. Chrome mein kholo.';return}
+ let audio=null;
+ if($('mic').checked){$('rec').disabled=true;
+  try{audio=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){$('msg').textContent='Mic nahi mila. Mic ki permission do, ya awaaz wala tick hatao.';return}
+  finally{$('rec').disabled=false}}
+ const stream=c.captureStream(30);audioCtx();if(audio){an=ac.createAnalyser();an.fftSize=512;mic=ac.createMediaStreamSource(audio);mic.connect(an);mic.connect(out)}
+ stream.addTrack(out.stream.getAudioTracks()[0]);
+ const parts=[], type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ rec=new MediaRecorder(stream,type?{mimeType:type}:{});
+ rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=()=>{if(playing){timeline(false)}if(audio)audio.getTracks().forEach(k=>k.stop());an=null;if(mic){mic.disconnect();mic=null}const t=rec.mimeType,ext=t.includes('mp4')?'mp4':'webm';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:t}));
+  a.download='kahani.'+ext;a.textContent='Video download karo';
+  $('msg').replaceChildren(a);rec=null;$('rec').textContent='Recording shuru karo'};
+ rec.start();if(voice||cues.length){T=0;seek(0);timeline(true);if(vsrc)vsrc.onended=()=>{if(rec)rec.stop()}}$('rec').textContent='Recording roko';$('msg').textContent='Record ho raha hai...'};
+const L={"Video banana shuru karo": ["वीडियो बनाना शुरू करें", "Start making a video", "ভিডিও বানানো শুরু করুন", "व्हिडिओ बनवायला सुरुवात करा", "Empieza a crear un video", "Commencer une vidéo", "ابدأ إنشاء فيديو"], "Studio": ["स्टूडियो", "Studio", "স্টুডিও", "स्टुडिओ", "Estudio", "Studio", "الاستوديو"], "Tarika": ["तरीका", "How to", "পদ্ধতি", "पद्धत", "Guía", "Mode d’emploi", "الطريقة"], "About": ["परिचय", "About", "পরিচিতি", "माहिती", "Acerca de", "À propos", "حول"], "Privacy": ["गोपनीयता", "Privacy", "গোপনীয়তা", "गोपनीयता", "Privacidad", "Confidentialité", "الخصوصية"], "Terms": ["शर्तें", "Terms", "শর্তাবলী", "अटी", "Términos", "Conditions", "الشروط"], "FAQ": ["सवाल", "FAQ", "প্রশ্নোত্তর", "प्रश्नोत्तरे", "Preguntas", "FAQ", "الأسئلة"], "Apni kahani ko chalao": ["अपनी कहानी को चलाओ", "Bring your story to life", "আপনার গল্পকে সচল করুন", "तुमच्या गोष्टीला चालना द्या", "Da vida a tu historia", "Donnez vie à votre histoire", "أحيِ قصتك"], "Photo lagao, character ghumao, apni awaaz mein video banao. Phone par, bilkul free.": ["फोटो लगाओ, किरदार घुमाओ, अपनी आवाज़ में वीडियो बनाओ। फोन पर, बिल्कुल मुफ़्त।", "Add photos, move your character and record in your own voice. Free, on your phone.", "ছবি যোগ করুন, চরিত্র নাড়ান, নিজের কণ্ঠে ভিডিও বানান। ফোনে, একেবারে বিনামূল্যে।", "फोटो लावा, पात्र फिरवा, स्वतःच्या आवाजात व्हिडिओ बनवा. फोनवर, पूर्णपणे मोफत.", "Añade fotos, mueve tu personaje y graba con tu voz. Gratis, en tu teléfono.", "Ajoutez des photos, déplacez votre personnage et enregistrez votre voix. Gratuit, sur votre téléphone.", "أضف الصور وحرّك الشخصية وسجّل بصوتك. مجانًا على هاتفك."], "Background chuno": ["बैकग्राउंड चुनें", "Choose background", "ব্যাকগ্রাউন্ড বাছুন", "पार्श्वभूमी निवडा", "Elegir fondo", "Choisir le décor", "اختر الخلفية"], "Character chuno": ["किरदार चुनें", "Choose character", "চরিত্র বাছুন", "पात्र निवडा", "Elegir personaje", "Choisir le personnage", "اختر الشخصية"], "Chalna": ["चलना", "Walk", "হাঁটা", "चालणे", "Caminar", "Marcher", "المشي"], "Udna": ["उड़ना", "Fly", "ওড়া", "उडणे", "Volar", "Voler", "الطيران"], "Uchhalna": ["उछलना", "Jump", "লাফানো", "उड्या मारणे", "Saltar", "Sauter", "القفز"], "Kaanpna": ["काँपना", "Shake", "কাঁপা", "थरथरणे", "Temblar", "Trembler", "الارتجاف"], "Gayab hona": ["गायब होना", "Vanish", "অদৃশ্য হওয়া", "गायब होणे", "Desaparecer", "Disparaître", "الاختفاء"], "Size": ["आकार", "Size", "আকার", "आकार", "Tamaño", "Taille", "الحجم"], "Safed background hatao": ["सफ़ेद बैकग्राउंड हटाएँ", "Remove white background", "সাদা ব্যাকগ্রাউন্ড সরান", "पांढरी पार्श्वभूमी काढा", "Quitar fondo blanco", "Retirer le fond blanc", "إزالة الخلفية البيضاء"], "Awaaz bhi record karo": ["आवाज़ भी रिकॉर्ड करें", "Record voice too", "কণ্ঠও রেকর্ড করুন", "आवाजही रेकॉर्ड करा", "Grabar también la voz", "Enregistrer aussi la voix", "سجّل الصوت أيضًا"], "Munh ki jagah set karo": ["मुँह की जगह तय करें", "Set mouth position", "মুখের জায়গা ঠিক করুন", "तोंडाची जागा ठरवा", "Ubicar la boca", "Placer la bouche", "حدّد موضع الفم"], "Recording shuru karo": ["रिकॉर्डिंग शुरू करें", "Start recording", "রেকর্ডিং শুরু করুন", "रेकॉर्डिंग सुरू करा", "Empezar a grabar", "Lancer l’enregistrement", "ابدأ التسجيل"], "Character ko ungli se ghumao.": ["किरदार को उंगली से घुमाएँ।", "Drag the character with your finger.", "আঙুল দিয়ে চরিত্রটি সরান।", "पात्र बोटाने फिरवा.", "Arrastra el personaje con el dedo.", "Faites glisser le personnage avec le doigt.", "اسحب الشخصية بإصبعك."], "Kya kya milta hai": ["क्या-क्या मिलता है", "Features", "কী কী পাবেন", "काय काय मिळते", "Funciones", "Fonctions", "المزايا"], "🎭 Apna character aur background": ["🎭 अपना किरदार और बैकग्राउंड", "🎭 Your own character and background", "🎭 নিজের চরিত্র ও ব্যাকগ্রাউন্ড", "🎭 स्वतःचे पात्र आणि पार्श्वभूमी", "🎭 Tu propio personaje y fondo", "🎭 Votre personnage et votre décor", "🎭 شخصيتك وخلفيتك"], "🏃 5 movements": ["🏃 5 मूवमेंट", "🏃 5 movements", "🏃 ৫টি মুভমেন্ট", "🏃 ५ हालचाली", "🏃 5 movimientos", "🏃 5 mouvements", "🏃 5 حركات"], "🗣️ Awaaz ke saath lip sync": ["🗣️ आवाज़ के साथ लिप सिंक", "🗣️ Lip sync with your voice", "🗣️ কণ্ঠের সঙ্গে লিপ সিঙ্ক", "🗣️ आवाजासोबत लिप सिंक", "🗣️ Sincronización labial con tu voz", "🗣️ Synchronisation labiale avec votre voix", "🗣️ مزامنة الشفاه مع صوتك"], "⬇️ Video download": ["⬇️ वीडियो डाउनलोड", "⬇️ Video download", "⬇️ ভিডিও ডাউনলোড", "⬇️ व्हिडिओ डाउनलोड", "⬇️ Descarga de video", "⬇️ Téléchargement de la vidéo", "⬇️ تنزيل الفيديو"], "Video kaise banaye": ["वीडियो कैसे बनाएँ", "How to make a video", "কীভাবে ভিডিও বানাবেন", "व्हिडिओ कसा बनवायचा", "Cómo hacer un video", "Comment créer une vidéo", "كيف تصنع فيديو"], "Background aur character ki photo chuno.": ["बैकग्राउंड और किरदार की फोटो चुनें।", "Choose background and character photos.", "ব্যাকগ্রাউন্ড ও চরিত্রের ছবি বাছুন।", "पार्श्वभूमी आणि पात्राचा फोटो निवडा.", "Elige las fotos de fondo y personaje.", "Choisissez les photos du décor et du personnage.", "اختر صورتي الخلفية والشخصية."], "Movement chuno: chalna, udna, uchhalna, kaanpna ya gayab hona.": ["मूवमेंट चुनें: चलना, उड़ना, उछलना, काँपना या गायब होना।", "Pick a movement: walk, fly, jump, shake or vanish.", "মুভমেন্ট বাছুন: হাঁটা, ওড়া, লাফানো, কাঁপা বা অদৃশ্য হওয়া।", "हालचाल निवडा: चालणे, उडणे, उड्या मारणे, थरथरणे किंवा गायब होणे.", "Elige un movimiento: caminar, volar, saltar, temblar o desaparecer.", "Choisissez un mouvement : marcher, voler, sauter, trembler ou disparaître.", "اختر حركة: المشي أو الطيران أو القفز أو الارتجاف أو الاختفاء."], "Recording shuru karo, bolo aur character ko ungli se ghumao.": ["रिकॉर्डिंग शुरू करें, बोलें और किरदार को घुमाएँ।", "Start recording, speak and drag the character.", "রেকর্ডিং শুরু করুন, কথা বলুন ও আঙুল দিয়ে চরিত্রটি সরান।", "रेकॉर्डिंग सुरू करा, बोला आणि पात्र बोटाने फिरवा.", "Empieza a grabar, habla y arrastra el personaje.", "Lancez l’enregistrement, parlez et déplacez le personnage.", "ابدأ التسجيل وتحدّث واسحب الشخصية."], "Recording roko aur video download karo.": ["रिकॉर्डिंग रोकें और वीडियो डाउनलोड करें।", "Stop recording and download the video.", "রেকর্ডিং থামান ও ভিডিও ডাউনলোড করুন।", "रेकॉर्डिंग थांबवा आणि व्हिडिओ डाउनलोड करा.", "Detén la grabación y descarga el video.", "Arrêtez l’enregistrement et téléchargez la vidéo.", "أوقف التسجيل ونزّل الفيديو."], "Hamare baare mein": ["हमारे बारे में", "About us", "আমাদের সম্পর্কে", "आमच्याबद्दल", "Sobre nosotros", "Qui sommes-nous", "من نحن"], "DoodleMotion mobile se kahani wali video banane ka aasaan tool hai. Aapki photo aur awaaz aapke phone mein hi rehti hai, website unhe kahin upload nahi karti.": ["DoodleMotion मोबाइल से कहानी वाली वीडियो बनाने का आसान टूल है। आपकी फोटो और आवाज़ आपके फोन में ही रहती है।", "DoodleMotion is an easy tool for making story videos on mobile. Your photos and voice stay on your phone.", "DoodleMotion মোবাইলে গল্পের ভিডিও বানানোর একটি সহজ টুল। আপনার ছবি ও কণ্ঠ আপনার ফোনেই থাকে, ওয়েবসাইট সেগুলি কোথাও আপলোড করে না।", "DoodleMotion हे मोबाईलवर गोष्टींचे व्हिडिओ बनवण्याचे सोपे साधन आहे. तुमचे फोटो आणि आवाज तुमच्या फोनमध्येच राहतात, वेबसाइट ते कुठेही अपलोड करत नाही.", "DoodleMotion es una herramienta sencilla para crear videos de historias en el móvil. Tus fotos y tu voz se quedan en tu teléfono; el sitio no las sube a ningún lado.", "DoodleMotion est un outil simple pour créer des vidéos d’histoires sur mobile. Vos photos et votre voix restent sur votre téléphone ; le site ne les envoie nulle part.", "DoodleMotion أداة سهلة لصنع فيديوهات القصص على الهاتف. تبقى صورك وصوتك على هاتفك، ولا يرفعها الموقع إلى أي مكان."], "Aam sawaal": ["आम सवाल", "Common questions", "সাধারণ প্রশ্ন", "नेहमीचे प्रश्न", "Preguntas frecuentes", "Questions fréquentes", "أسئلة شائعة"], "Kya ye free hai?": ["क्या यह मुफ़्त है?", "Is it free?", "এটি কি বিনামূল্যে?", "हे मोफत आहे का?", "¿Es gratis?", "Est-ce gratuit ?", "هل هو مجاني؟"], "Haan, abhi sab features free hain.": ["हाँ, अभी सभी सुविधाएँ मुफ़्त हैं।", "Yes, all features are free for now.", "হ্যাঁ, এখন সব সুবিধা বিনামূল্যে।", "हो, सध्या सर्व सुविधा मोफत आहेत.", "Sí, por ahora todas las funciones son gratis.", "Oui, toutes les fonctions sont gratuites pour le moment.", "نعم، جميع المزايا مجانية حاليًا."], "Account banana padta hai?": ["क्या अकाउंट बनाना पड़ता है?", "Do I need an account?", "অ্যাকাউন্ট খুলতে হয় কি?", "खाते उघडावे लागते का?", "¿Necesito una cuenta?", "Faut-il un compte ?", "هل أحتاج إلى حساب؟"], "Nahi.": ["नहीं।", "No.", "না।", "नाही.", "No.", "Non.", "لا."], "Mic kyun maanga jata hai?": ["माइक क्यों माँगा जाता है?", "Why is the mic requested?", "মাইক কেন চাওয়া হয়?", "माइक का मागितला जातो?", "¿Por qué se pide el micrófono?", "Pourquoi le micro est-il demandé ?", "لماذا يُطلب الميكروفون؟"], "Sirf aapki awaaz record karne ke liye. Tick hata do to mic nahi maangega.": ["सिर्फ़ आपकी आवाज़ रिकॉर्ड करने के लिए। टिक हटा दें तो माइक नहीं माँगेगा।", "Only to record your voice. Untick the box and it won't ask.", "শুধু আপনার কণ্ঠ রেকর্ড করার জন্য। টিক তুলে দিলে মাইক চাইবে না।", "फक्त तुमचा आवाज रेकॉर्ड करण्यासाठी. टिक काढल्यास माइक मागितला जाणार नाही.", "Solo para grabar tu voz. Si desmarcas la casilla, no se pedirá.", "Uniquement pour enregistrer votre voix. Décochez la case et il ne sera pas demandé.", "لتسجيل صوتك فقط. إذا أزلت العلامة فلن يُطلب."], "Recording kaam nahi kar rahi?": ["रिकॉर्डिंग काम नहीं कर रही?", "Recording not working?", "রেকর্ডিং কাজ করছে না?", "रेकॉर्डिंग चालत नाही?", "¿No funciona la grabación?", "L’enregistrement ne marche pas ?", "التسجيل لا يعمل؟"], "Link ko Chrome mein kholo aur mic ki permission check karo.": ["लिंक को Chrome में खोलें और माइक की अनुमति जाँचें।", "Open the link in Chrome and check mic permission.", "লিঙ্কটি Chrome-এ খুলুন এবং মাইকের অনুমতি পরীক্ষা করুন।", "लिंक Chrome मध्ये उघडा आणि माइकची परवानगी तपासा.", "Abre el enlace en Chrome y revisa el permiso del micrófono.", "Ouvrez le lien dans Chrome et vérifiez l’autorisation du micro.", "افتح الرابط في Chrome وتحقق من إذن الميكروفون."], "Aapki photo, awaaz aur video aapke phone mein hi process hoti hai. Ye website unhe kahin upload nahi karti, aur koi account, ads ya tracking code nahi lagati. Website GitHub Pages par chalti hai, isliye GitHub visitor ki IP jaisi technical jaankari rakh sakta hai.": ["आपकी फोटो, आवाज़ और वीडियो आपके फोन में ही प्रोसेस होती है। यह वेबसाइट उन्हें कहीं अपलोड नहीं करती, और कोई अकाउंट, विज्ञापन या ट्रैकिंग कोड नहीं लगाती। वेबसाइट GitHub Pages पर चलती है, इसलिए GitHub विज़िटर का IP जैसी तकनीकी जानकारी रख सकता है।", "Your photos, voice and video are processed on your phone. This website does not upload them and uses no accounts, ads or tracking code. It is hosted on GitHub Pages, so GitHub may keep technical details such as visitor IP.", "আপনার ছবি, কণ্ঠ ও ভিডিও আপনার ফোনেই প্রসেস হয়। এই ওয়েবসাইট সেগুলি কোথাও আপলোড করে না, এবং কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং কোড ব্যবহার করে না। ওয়েবসাইটটি GitHub Pages-এ চলে, তাই GitHub দর্শকের IP-এর মতো প্রযুক্তিগত তথ্য রাখতে পারে।", "तुमचे फोटो, आवाज आणि व्हिडिओ तुमच्या फोनमध्येच प्रक्रिया होतात. ही वेबसाइट ते कुठेही अपलोड करत नाही, आणि कोणतेही खाते, जाहिराती किंवा ट्रॅकिंग कोड वापरत नाही. वेबसाइट GitHub Pages वर चालते, त्यामुळे GitHub भेट देणाऱ्याचा IP यासारखी तांत्रिक माहिती ठेवू शकते.", "Tus fotos, voz y video se procesan en tu teléfono. Este sitio no los sube, y no usa cuentas, anuncios ni código de seguimiento. Está alojado en GitHub Pages, así que GitHub puede guardar datos técnicos como la IP del visitante.", "Vos photos, votre voix et votre vidéo sont traitées sur votre téléphone. Ce site ne les envoie pas, et n’utilise ni compte, ni publicité, ni code de suivi. Il est hébergé sur GitHub Pages ; GitHub peut donc conserver des données techniques comme l’adresse IP des visiteurs.", "تتم معالجة صورك وصوتك والفيديو على هاتفك. لا يرفعها هذا الموقع، ولا يستخدم حسابات أو إعلانات أو أكواد تتبّع. الموقع مستضاف على GitHub Pages، لذلك قد يحتفظ GitHub ببيانات تقنية مثل عنوان IP للزائر."], "Sirf wahi photo, awaaz aur content use karo jiska aapko haq hai. Kisi ko nuksaan pahunchane ya dhokha dene wali video mat banao. Ye tool jaisa hai waisa diya gaya hai, apni zaroori files ki copy rakho.": ["सिर्फ़ वही फोटो, आवाज़ और सामग्री इस्तेमाल करें जिसका आपको हक़ है। किसी को नुकसान या धोखा देने वाली वीडियो न बनाएँ। यह टूल जैसा है वैसा दिया गया है, ज़रूरी फ़ाइलों की कॉपी रखें।", "Use only content you have the right to use. Do not make videos that harm or deceive anyone. The tool is provided as is; keep copies of important files.", "শুধু সেই ছবি, কণ্ঠ ও বিষয়বস্তু ব্যবহার করুন যার অধিকার আপনার আছে। কারও ক্ষতি করে বা কাউকে ঠকায় এমন ভিডিও বানাবেন না। টুলটি যেমন আছে তেমনই দেওয়া হল, দরকারি ফাইলের কপি রাখুন।", "ज्यावर तुमचा हक्क आहे तेच फोटो, आवाज आणि मजकूर वापरा. कोणाचे नुकसान किंवा फसवणूक करणारे व्हिडिओ बनवू नका. हे साधन जसे आहे तसे दिले आहे, महत्त्वाच्या फाइल्सची प्रत ठेवा.", "Usa solo contenido sobre el que tengas derechos. No hagas videos que dañen o engañen a nadie. La herramienta se ofrece tal cual; guarda copias de tus archivos importantes.", "Utilisez uniquement du contenu dont vous avez les droits. Ne créez pas de vidéos qui nuisent ou trompent. L’outil est fourni tel quel ; gardez une copie de vos fichiers importants.", "استخدم فقط المحتوى الذي تملك حق استخدامه. لا تصنع فيديوهات تؤذي أحدًا أو تخدعه. الأداة مقدمة كما هي، فاحتفظ بنسخ من ملفاتك المهمة."]};
+for(const b of $('maker').children){const t=b.dataset.c;b.style.backgroundImage='url('+art({t,hair:P[t][1],cloth:P[t][2]}).toDataURL()+')'}
+for(const b of $('scenery').children)b.style.backgroundImage='url('+scenery(b.dataset.b).toDataURL()+')';
+const urls=new WeakMap();let ready=false;
+function toUrl(im){let u=urls.get(im);if(!u){const q=Math.min(1,1280/Math.max(im.width,im.height)),k=document.createElement('canvas');k.width=im.width*q;k.height=im.height*q;k.getContext('2d').drawImage(im,0,0,k.width,k.height);u=k.toDataURL(im===bgIm(im)?'image/jpeg':'image/png',.85);urls.set(im,u)}return u}
+function bgIm(im){return scenes.some(s=>s.bg===im)?im:null}
+function store(mode,fn){return new Promise((ok,no)=>{const q=indexedDB.open('doodlemotion',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>no(q.error);
+ q.onsuccess=()=>{const tx=q.result.transaction('p',mode),rq=fn(tx.objectStore('p'));tx.oncomplete=()=>{q.result.close();ok(rq.result)};tx.onerror=tx.onabort=()=>{q.result.close();no(tx.error)}}})}
+function pack(){save();return{caps,cues,w:c.width,h:c.height,at,scenes:scenes.map(sc=>({bg:!sc.bg?null:sc.bg.t?{t:sc.bg.t}:{u:toUrl(sc.bg)},cur:sc.list.indexOf(sc.cur),
+ list:sc.list.map(({src,img,moving,...o})=>({...o,u:src&&!o.spec?toUrl(src):null}))}))}}
+async function persist(){if(!ready||playing)return;try{await store('readwrite',st=>st.put(pack(),'last'))}catch(e){$('msg').textContent='Project save nahi hua. Phone mein jagah check karo.'}}
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function restore(){try{const d=await store('readonly',st=>st.get('last'));
+ if(d&&d.scenes){const all=[];for(const sc of d.scenes){const arr=[];for(const {u,...o} of sc.list){const n={...make(),...o};
+    if(n.spec)n.src=n.img=art(n.spec);else if(u){n.src=await loadImg(u);cur=n;prepare()}arr.push(n)}
+   all.push({bgd:sc.bg,list:arr,cur:arr[sc.cur]||arr[0]})}
+  c.width=d.w;c.height=d.h;for(const sc of all){sc.bg=!sc.bgd?null:sc.bgd.t?scenery(sc.bgd.t):await loadImg(sc.bgd.u);delete sc.bgd}
+  scenes.splice(0,scenes.length,...all);caps.splice(0,caps.length,...(d.caps||[]));cues.splice(0,cues.length,...(d.cues||[]));DUR=Math.max(DUR,...cues.map(q=>q.t));$('time').max=DUR;$('cap').value=caps[d.at]||'';at=d.at;({bg,list}=scenes[at]);select(scenes[at].cur);tabs();$('shape').textContent=c.width>c.height?'🖥️ YouTube ⇄':'📱 Shorts ⇄'}
+ ready=true}catch(e){$('msg').textContent='Purana project nahi khula.'}}
+restore();setInterval(persist,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+$('fresh').onclick=async()=>{if(!confirm('Naya project? Purana mit jayega.'))return;ready=false;try{await store('readwrite',st=>st.delete('last'));location.reload()}catch(e){ready=true}};
+(()=>{const st=$('studio'),el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+const lab=id=>$(id).closest('label');
+const groups=[['✨','Kahani',[$('auto1')]],['🖼️','Background',[lab('bgIn'),$('scenery')]],
+['🧍','Character',[lab('chIn'),$('maker'),lab('cloth').parentElement,lab('size'),lab('white'),$('del')]],
+['🏃','Movement',[$('moves')]],['🎙️','Voice',[$('vfile'),lab('mic'),$('mouth')]],['✂️','Cut',[$('cut')]],['🏺','Props',[$('things')]],['⚙️','Properties',[$('props')]],['⏱️','Timeline',[$('line')]],['✍️','Text',[$('text')]],['🔊','Sound',[$('sounds')]],['🎬','Scene',[$('shape'),$('tabs'),$('add'),$('fresh')]]];
+const panel=el('div','panel'),dock=el('div','dock');
+groups.forEach(([icon,name,items],i)=>{const p=el('div'),b=el('button'),ic=el('span'),tx=document.createTextNode(name);
+ p.append(...items);panel.append(p);ic.textContent=icon;b.append(ic,tx);dock.append(b);
+ b.onclick=()=>{[...panel.children].forEach((q,j)=>q.classList.toggle('on',j===i));[...dock.children].forEach(q=>q.classList.toggle('on',q===b))}});
+const bar=el('div','bar'),x2=el('button'),title=el('b'),stage=el('div','stage'),open=el('button');
+x2.textContent='✕';title.textContent='DoodleMotion';bar.append(x2,title,$('rec'));stage.append($('c'));
+open.id='openEd';open.textContent='Video banana shuru karo';
+const un=el('button');un.id='undo';un.textContent='↩';bar.insertBefore(un,bar.lastChild);
+st.addEventListener('pointerdown',e=>{if(e.target.id!=='undo')remember()},true);
+un.onclick=undo;
+st.replaceChildren(open,bar,stage,$('msg'),panel,dock);dock.children[1].onclick();
+const show=v=>{if(!v&&rec)rec.stop();if(!v)for(const n in loops){loop(n)}if(!v)for(const b of $('sounds').children)b.classList.remove('sel');st.classList.toggle('on',v);document.body.classList.toggle('editing',v)};
+open.onclick=()=>show(true);x2.onclick=()=>show(false);
+for(const a of document.querySelectorAll('a[href="#studio"]'))a.addEventListener('click',e=>{e.preventDefault();$('menu').open=false;show(true)});
+})();
+Object.assign(L,{"Ye photo nahi khuli. Doosri JPG ya PNG chuno.": ["यह फोटो नहीं खुली। दूसरी JPG या PNG चुनें।", "This photo could not be opened. Choose another JPG or PNG.", "এই ছবিটি খোলা গেল না। অন্য JPG বা PNG বাছুন।", "हा फोटो उघडला नाही. दुसरा JPG किंवा PNG निवडा.", "No se pudo abrir la foto. Elige otro JPG o PNG.", "Impossible d’ouvrir cette photo. Choisissez un autre JPG ou PNG.", "تعذّر فتح الصورة. اختر ملف JPG أو PNG آخر."], "Ab character par wahan tap karo jahan munh hona chahiye.": ["अब किरदार पर वहाँ टैप करें जहाँ मुँह होना चाहिए।", "Now tap the character where the mouth should be.", "এবার চরিত্রের যেখানে মুখ থাকবে সেখানে ট্যাপ করুন।", "आता पात्रावर जिथे तोंड हवे तिथे टॅप करा.", "Ahora toca el personaje donde debe ir la boca.", "Touchez le personnage à l’endroit de la bouche.", "المس الآن موضع الفم على الشخصية."], "Munh set ho gaya.": ["मुँह की जगह तय हो गई।", "Mouth position set.", "মুখের জায়গা ঠিক হয়েছে।", "तोंडाची जागा ठरली.", "Boca ubicada.", "Bouche placée.", "تم تحديد موضع الفم."], "Is browser mein recording nahi hoti. Chrome mein kholo.": ["इस ब्राउज़र में रिकॉर्डिंग नहीं होती। Chrome में खोलें।", "This browser cannot record. Open in Chrome.", "এই ব্রাউজারে রেকর্ডিং হয় না। Chrome-এ খুলুন।", "या ब्राउझरमध्ये रेकॉर्डिंग होत नाही. Chrome मध्ये उघडा.", "Este navegador no puede grabar. Ábrelo en Chrome.", "Ce navigateur ne peut pas enregistrer. Ouvrez la page dans Chrome.", "هذا المتصفح لا يدعم التسجيل. افتحه في Chrome."], "Mic nahi mila. Mic ki permission do, ya awaaz wala tick hatao.": ["माइक नहीं मिला। माइक की अनुमति दें, या आवाज़ वाला टिक हटाएँ।", "Mic unavailable. Allow mic access, or untick voice.", "মাইক পাওয়া গেল না। মাইকের অনুমতি দিন, বা কণ্ঠের টিক তুলে দিন।", "माइक मिळाला नाही. माइकची परवानगी द्या, किंवा आवाजाची टिक काढा.", "Micrófono no disponible. Da permiso o desmarca la voz.", "Micro indisponible. Autorisez-le ou décochez la voix.", "الميكروفون غير متاح. اسمح به أو أزل خيار الصوت."], "Video download karo": ["वीडियो डाउनलोड करें", "Download video", "ভিডিও ডাউনলোড করুন", "व्हिडिओ डाउनलोड करा", "Descargar video", "Télécharger la vidéo", "تنزيل الفيديو"], "Recording roko": ["रिकॉर्डिंग रोकें", "Stop recording", "রেকর্ডিং থামান", "रेकॉर्डिंग थांबवा", "Detener grabación", "Arrêter l’enregistrement", "إيقاف التسجيل"], "Record ho raha hai...": ["रिकॉर्ड हो रहा है...", "Recording...", "রেকর্ড হচ্ছে...", "रेकॉर्ड होत आहे...", "Grabando...", "Enregistrement...", "جارٍ التسجيل..."], "✅ Bilkul free": ["✅ बिल्कुल मुफ़्त", "✅ Completely free", "✅ একেবারে বিনামূল্যে", "✅ पूर्णपणे मोफत", "✅ Totalmente gratis", "✅ Entièrement gratuit", "✅ مجاني تمامًا"], "⭐ Watermark nahi": ["⭐ कोई वॉटरमार्क नहीं", "⭐ No watermark", "⭐ কোনো ওয়াটারমার্ক নেই", "⭐ वॉटरमार्क नाही", "⭐ Sin marca de agua", "⭐ Sans filigrane", "⭐ بلا علامة مائية"], "🌐 Browser mein chalta hai": ["🌐 ब्राउज़र में चलता है", "🌐 Works in your browser", "🌐 ব্রাউজারেই চলে", "🌐 ब्राउझरमध्ये चालते", "🌐 Funciona en el navegador", "🌐 Dans le navigateur", "🌐 يعمل في المتصفح"], "🔒 Data phone mein hi": ["🔒 डेटा फोन में ही", "🔒 Data stays on your phone", "🔒 তথ্য ফোনেই থাকে", "🔒 डेटा फोनमध्येच", "🔒 Datos en tu teléfono", "🔒 Données sur votre téléphone", "🔒 بياناتك على هاتفك"], "Character hatao": ["किरदार हटाएँ", "Remove character", "চরিত্র সরান", "पात्र काढा", "Quitar personaje", "Retirer le personnage", "إزالة الشخصية"], "3 character tak jodo. Jis par tap karoge, wahi bolega.": ["3 किरदार तक जोड़ें। जिस पर टैप करेंगे, वही बोलेगा।", "Add up to 3 characters. The one you tap will speak.", "৩টি পর্যন্ত চরিত্র যোগ করুন। যাকে ট্যাপ করবেন, সে-ই বলবে।", "३ पात्रांपर्यंत जोडा. ज्यावर टॅप कराल, तेच बोलेल.", "Añade hasta 3 personajes. El que toques hablará.", "Ajoutez jusqu’à 3 personnages. Celui que vous touchez parle.", "أضف حتى 3 شخصيات. التي تلمسها هي التي تتكلم."], "+ Nayi scene": ["+ नया सीन", "+ New scene", "+ নতুন দৃশ্য", "+ नवीन दृश्य", "+ Nueva escena", "+ Nouvelle scène", "+ مشهد جديد"], "5 scene tak banao. Recording ke dauran number dabao, scene badal jayegi.": ["5 सीन तक बनाएँ। रिकॉर्डिंग के दौरान नंबर दबाएँ, सीन बदल जाएगा।", "Make up to 5 scenes. Tap a number while recording to switch scenes.", "৫টি পর্যন্ত দৃশ্য বানান। রেকর্ডিংয়ের সময় নম্বর চাপলে দৃশ্য বদলাবে।", "५ दृश्ये बनवा. रेकॉर्डिंग करताना क्रमांक दाबा, दृश्य बदलेल.", "Crea hasta 5 escenas. Toca un número al grabar para cambiar.", "Créez jusqu’à 5 scènes. Touchez un numéro pendant l’enregistrement pour changer.", "أنشئ حتى 5 مشاهد. اضغط رقمًا أثناء التسجيل لتغيير المشهد."], "Character banao": ["किरदार बनाएँ", "Make a character", "চরিত্র বানান", "पात्र बनवा", "Crear personaje", "Créer un personnage", "أنشئ شخصية"], "Chudail": ["चुड़ैल", "Witch", "ডাইনি", "चेटकीण", "Bruja", "Sorcière", "ساحرة"], "Bhoot": ["भूत", "Ghost", "ভূত", "भूत", "Fantasma", "Fantôme", "شبح"], "Pishach": ["पिशाच", "Demon", "পিশাচ", "पिशाच", "Demonio", "Démon", "شيطان"], "Gaon ka ladka": ["गाँव का लड़का", "Village boy", "গ্রামের ছেলে", "गावातला मुलगा", "Chico de aldea", "Garçon du village", "فتى القرية"], "Gaon ki aurat": ["गाँव की औरत", "Village woman", "গ্রামের মহিলা", "गावातली स्त्री", "Mujer de aldea", "Femme du village", "امرأة القرية"], "Buzurg aadmi": ["बुज़ुर्ग आदमी", "Old man", "বৃদ্ধ", "वृद्ध पुरुष", "Anciano", "Vieil homme", "رجل مسن"], "Buzurg aurat": ["बुज़ुर्ग औरत", "Old woman", "বৃদ্ধা", "वृद्ध स्त्री", "Anciana", "Vieille femme", "امرأة مسنة"], "Kapde ka rang": ["कपड़े का रंग", "Clothes colour", "পোশাকের রং", "कपड्यांचा रंग", "Color de ropa", "Couleur des habits", "لون الملابس"], "Baal ka rang": ["बालों का रंग", "Hair colour", "চুলের রং", "केसांचा रंग", "Color de pelo", "Couleur des cheveux", "لون الشعر"], "Raat ka jungle": ["रात का जंगल", "Night forest", "রাতের জঙ্গল", "रात्रीचे जंगल", "Bosque nocturno", "Forêt la nuit", "غابة ليلية"], "Purani haveli": ["पुरानी हवेली", "Old mansion", "পুরোনো হাভেলি", "जुनी हवेली", "Mansión antigua", "Vieux manoir", "قصر قديم"], "Gaon": ["गाँव", "Village", "গ্রাম", "गाव", "Aldea", "Village", "قرية"], "Mandir": ["मंदिर", "Temple", "মন্দির", "मंदिर", "Templo", "Temple", "معبد"], "Background": ["बैकग्राउंड", "Background", "ব্যাকগ্রাউন্ড", "पार्श्वभूमी", "Fondo", "Décor", "الخلفية"], "Character": ["किरदार", "Character", "চরিত্র", "पात्र", "Personaje", "Personnage", "الشخصية"], "Movement": ["हरकत", "Motion", "নড়াচড়া", "हालचाल", "Movimiento", "Mouvement", "الحركة"], "Voice": ["आवाज़", "Voice", "কণ্ঠ", "आवाज", "Voz", "Voix", "الصوت"], "Scene": ["सीन", "Scene", "দৃশ্য", "दृश्य", "Escena", "Scène", "المشهد"], "Haath hilana": ["हाथ हिलाना", "Wave", "হাত নাড়া", "हात हलवणे", "Saludar", "Saluer", "التلويح"], "Namaste": ["नमस्ते", "Namaste", "নমস্কার", "नमस्कार", "Namasté", "Namasté", "ناماستيه"], "Darna": ["डरना", "Scared", "ভয় পাওয়া", "घाबरणे", "Asustarse", "Avoir peur", "الخوف"], "Haath-pair wali movement sirf banaye hue characters par chalti hai.": ["हाथ-पैर वाली हरकत सिर्फ़ बनाए हुए किरदारों पर चलती है।", "Arm and leg motion works only on made characters.", "হাত-পায়ের নড়াচড়া শুধু বানানো চরিত্রে চলে।", "हात-पायांच्या हालचाली फक्त बनवलेल्या पात्रांवर चालतात.", "El movimiento de brazos y piernas solo funciona en personajes creados.", "Bras et jambes ne bougent que sur les personnages créés.", "حركة الأطراف تعمل فقط مع الشخصيات المصنوعة."], "Sound": ["ध्वनि", "Sound", "শব্দ", "ध्वनी", "Sonido", "Son", "المؤثرات"], "Daravana music": ["डरावना संगीत", "Scary music", "ভয়ের সঙ্গীত", "भीतीदायक संगीत", "Música de terror", "Musique effrayante", "موسيقى مرعبة"], "Hawa": ["हवा", "Wind", "বাতাস", "वारा", "Viento", "Vent", "رياح"], "Bijli": ["बिजली", "Thunder", "বজ্রপাত", "विजांचा कडकडाट", "Trueno", "Tonnerre", "رعد"], "Darwaza": ["दरवाज़ा", "Door creak", "দরজা", "दार", "Puerta", "Porte", "باب"], "Dhadkan": ["धड़कन", "Heartbeat", "হৃদস্পন্দন", "हृदयाचे ठोके", "Latido", "Battement", "نبض القلب"], "Chudail ki hansi": ["चुड़ैल की हँसी", "Witch laugh", "ডাইনির হাসি", "चेटकीचे हसू", "Risa de bruja", "Rire de sorcière", "ضحكة الساحرة"], "Time chuno, character ko jagah par rakho, ◆ dabao. Phir ▶ dabao.": ["समय चुनें, किरदार को जगह पर रखें, ◆ दबाएँ। फिर ▶ दबाएँ।", "Pick a time, place the character, press ◆. Then press ▶.", "সময় বাছুন, চরিত্রকে জায়গায় রাখুন, ◆ চাপুন। তারপর ▶ চাপুন।", "वेळ निवडा, पात्र जागेवर ठेवा, ◆ दाबा. मग ▶ दाबा.", "Elige el tiempo, coloca el personaje y pulsa ◆. Luego ▶.", "Choisissez le temps, placez le personnage, touchez ◆. Puis ▶.", "اختر الوقت وضع الشخصية واضغط ◆ ثم ▶."], "Timeline": ["टाइमलाइन", "Timeline", "টাইমলাইন", "टाइमलाइन", "Línea de tiempo", "Chronologie", "الخط الزمني"], "🗑 Naya project": ["🗑 नया प्रोजेक्ट", "🗑 New project", "🗑 নতুন প্রজেক্ট", "🗑 नवीन प्रकल्प", "🗑 Nuevo proyecto", "🗑 Nouveau projet", "🗑 مشروع جديد"], "Properties": ["गुण", "Properties", "বৈশিষ্ট্য", "गुणधर्म", "Propiedades", "Propriétés", "الخصائص"], "Ghumao": ["घुमाएँ", "Rotate", "ঘোরান", "फिरवा", "Girar", "Pivoter", "تدوير"], "Saaf / dhundhla": ["साफ़ / धुंधला", "Opacity", "স্বচ্ছতা", "पारदर्शकता", "Opacidad", "Opacité", "الشفافية"], "Palto": ["पलटें", "Flip", "উল্টান", "पलटा", "Voltear", "Retourner", "قلب"], "Aage lao": ["आगे लाएँ", "Bring to front", "সামনে আনুন", "पुढे आणा", "Traer al frente", "Mettre devant", "إحضار للأمام"], "Props": ["सामान", "Props", "সামগ্রী", "साहित्य", "Objetos", "Accessoires", "الأغراض"], "Mashal": ["मशाल", "Torch", "মশাল", "मशाल", "Antorcha", "Torche", "شعلة"], "Jhadu": ["झाड़ू", "Broom", "ঝাড়ু", "झाडू", "Escoba", "Balai", "مكنسة"], "Matka": ["मटका", "Clay pot", "মটকা", "मडके", "Cántaro", "Jarre", "جرة"], "Laltain": ["लालटेन", "Lantern", "লণ্ঠন", "कंदील", "Farol", "Lanterne", "فانوس"], "Text": ["लिखावट", "Text", "লেখা", "मजकूर", "Texto", "Texte", "النص"], "Jo likhoge wo video mein neeche dikhega. Har scene ka text alag hai.": ["जो लिखेंगे वह वीडियो में नीचे दिखेगा। हर सीन का टेक्स्ट अलग है।", "Your text appears at the bottom of the video. Each scene has its own.", "আপনার লেখা ভিডিওর নিচে দেখাবে। প্রতিটি দৃশ্যের লেখা আলাদা।", "तुमचा मजकूर व्हिडिओच्या खाली दिसेल. प्रत्येक दृश्याचा वेगळा.", "El texto aparece abajo en el video. Cada escena tiene el suyo.", "Le texte s’affiche en bas de la vidéo, différent pour chaque scène.", "يظهر النص أسفل الفيديو، ولكل مشهد نصه."], "Baithna": ["बैठना", "Sit", "বসা", "बसणे", "Sentarse", "S’asseoir", "الجلوس"], "Daudna": ["दौड़ना", "Run", "দৌড়ানো", "धावणे", "Correr", "Courir", "الجري"], "Girna": ["गिरना", "Fall", "পড়ে যাওয়া", "पडणे", "Caer", "Tomber", "السقوط"], "Naachna": ["नाचना", "Dance", "নাচ", "नाचणे", "Bailar", "Danser", "الرقص"], "Jhukna": ["झुकना", "Bow", "ঝোঁকা", "वाकणे", "Inclinarse", "S’incliner", "الانحناء"], "Ghoomna": ["घूमना", "Spin", "ঘোরা", "गिरकी", "Girar sobre sí", "Tournoyer", "الدوران"], "Paas aana": ["पास आना", "Come closer", "কাছে আসা", "जवळ येणे", "Acercarse", "S’approcher", "الاقتراب"], "Cut": ["काटें", "Cut", "কাটা", "कापणे", "Recorte", "Découpe", "القص"], "Hatane ka rang": ["हटाने का रंग", "Colour to remove", "যে রং সরাবেন", "काढायचा रंग", "Color a quitar", "Couleur à retirer", "اللون المراد إزالته"], "Chroma hatao": ["क्रोमा हटाएँ", "Remove chroma", "ক্রোমা সরান", "क्रोमा काढा", "Quitar croma", "Retirer le fond", "إزالة الكروما"], "Kitna hatana": ["कितना हटाना", "Strength", "কতটা সরাবেন", "किती काढायचे", "Intensidad", "Intensité", "الشدة"], "Mask: ungli se mitao": ["मास्क: उंगली से मिटाएँ", "Mask: erase with finger", "মাস্ক: আঙুল দিয়ে মুছুন", "मास्क: बोटाने पुसा", "Máscara: borrar con el dedo", "Masque : effacer au doigt", "القناع: امسح بإصبعك"], "Wapas lao": ["वापस लाएँ", "Restore", "ফিরিয়ে আনুন", "परत आणा", "Restaurar", "Restaurer", "استعادة"], "🎬 Scene yahan lagao": ["🎬 सीन यहाँ लगाएँ", "🎬 Set scene here", "🎬 এখানে দৃশ্য দিন", "🎬 इथे दृश्य लावा", "🎬 Poner escena aquí", "🎬 Placer la scène ici", "🎬 ضع المشهد هنا"], "🎵 Awaaz ki file lagao": ["🎵 आवाज़ की फ़ाइल लगाएँ", "🎵 Add voice file", "🎵 অডিও ফাইল দিন", "🎵 आवाजाची फाइल लावा", "🎵 Añadir audio", "🎵 Ajouter un audio", "🎵 أضف ملف صوت"], "Shamshan": ["श्मशान", "Cremation ground", "শ্মশান", "स्मशान", "Crematorio", "Bûcher funéraire", "محرقة"], "Kamra": ["कमरा", "Room", "ঘর", "खोली", "Habitación", "Chambre", "غرفة"], "Sadak": ["सड़क", "Street", "রাস্তা", "रस्ता", "Calle", "Rue", "شارع"], "Sadhu": ["साधु", "Sage", "সাধু", "साधू", "Sabio", "Sage", "ناسك"], "Police": ["पुलिस", "Police", "পুলিশ", "पोलीस", "Policía", "Policier", "شرطي"], "Ladki": ["लड़की", "Girl", "মেয়ে", "मुलगी", "Chica", "Fille", "فتاة"], "Kahani": ["कहानी", "Story", "গল্প", "गोष्ट", "Historia", "Histoire", "القصة"], "✨ Video banao": ["✨ वीडियो बनाएँ", "✨ Make video", "✨ ভিডিও বানান", "✨ व्हिडिओ बनवा", "✨ Crear video", "✨ Créer la vidéo", "✨ أنشئ الفيديو"], "Har line mein jagah aur character likho, jaise: Raju raat ko jungle mein gaya.": ["हर लाइन में जगह और किरदार लिखें, जैसे: राजू रात को जंगल में गया।", "Write a place and character in each line (Hindi or Hinglish words), e.g. Raju raat ko jungle mein gaya.", "প্রতি লাইনে জায়গা ও চরিত্র লিখুন (হিন্দি বা হিংলিশ শব্দে)।", "प्रत्येक ओळीत ठिकाण आणि पात्र लिहा (हिंदी किंवा हिंग्लिश शब्दांत).", "Escribe un lugar y un personaje en cada línea (en hindi).", "Écrivez un lieu et un personnage par ligne (en hindi).", "اكتب مكانًا وشخصية في كل سطر (بالهندية)."]});
+const orig=new WeakMap(),sel=$('lang');
+function tr(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n=root.nodeType===3?root:w.nextNode();
+ for(;n;n=w.nextNode()){if(n.parentElement&&n.parentElement.closest('script,select'))continue;
+  const o=orig.get(n)??n.nodeValue,k=o.trim();if(!L[k])continue;orig.set(n,o);n.nodeValue=sel.value===''?o:o.replace(k,()=>L[k][sel.value])}}
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(tr))).observe(document.body,{childList:true,subtree:true});
+function setLang(){document.documentElement.lang=['hi','en','bn','mr','es','fr','ar'][sel.value]||'hi-Latn';document.documentElement.dir=sel.value==='6'?'rtl':'ltr';tr(document.body);try{localStorage.setItem('lang',sel.value)}catch(e){}}
+try{sel.value=localStorage.getItem('lang')||''}catch(e){}
+sel.onchange=setLang;setLang();
+$('menu').onclick=e=>{if(e.target.closest('a'))$('menu').open=false};
+</script>
+</body>
+</html>
